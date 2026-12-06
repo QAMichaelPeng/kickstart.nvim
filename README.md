@@ -1,29 +1,78 @@
-# kickstart.nvim
+# kickstart.nvim (fengp)
 
 ## Introduction
 
-A starting point for Neovim that is:
+My personal Neovim configuration, built on
+[kickstart.nvim](https://github.com/nvim-lua/kickstart.nvim). The config lives
+on the `fengp` branch. `master` tracks upstream.
 
-* Small
-* Single-file
-* Completely Documented
+This branch differs from upstream in two ways:
 
-**NOT** a Neovim distribution, but instead a starting point for your configuration.
+* It is split into modules instead of one `init.lua`.
+* It uses [lazy.nvim](https://lazy.folke.io) as the plugin manager and runs on
+  Neovim 0.11. Upstream moved to the built-in `vim.pack`, which needs Neovim 0.12.
+
+### Layout
+
+| Path | Contents |
+| :--- | :------- |
+| `init.lua` | Leader keys, global flags, autocommands, then loads the modules below |
+| `lua/options.lua` | Editor options |
+| `lua/keymaps.lua` | General keymaps |
+| `lua/lazy-bootstrap.lua` | Installs lazy.nvim on first start |
+| `lua/lazy-plugins.lua` | The plugin list. Each entry requires a spec from `lua/kickstart/plugins/` |
+| `lua/kickstart/plugins/*.lua` | One lazy.nvim spec per plugin or feature |
+| `lua/user-methods.lua` | Helpers such as `CopyRelPath()` and the `:FilterImportant` command |
+| `snippets/` | LuaSnip snippets for C++, git commits, JSON and TypeScript |
+
+The leader is `,` and the local leader is `<Space>`.
+
+### Plugins
+
+Beyond the kickstart defaults (telescope, LSP, completion, conform,
+treesitter, which-key, mini, gitsigns, tokyonight), this branch adds:
+
+* Git: vim-fugitive
+* Editing: Comment.nvim, oil.nvim
+* Languages: rustaceanvim, nvim-jdtls (Java)
+* Tasks and tests: overseer.nvim, neotest
+* Diagnostics: trouble.nvim
+* Navigation and sessions: spelunk.nvim, auto-session
+* AI: GitHub Copilot (copilot.lua), enabled by `vim.g.have_github_copilot` in `init.lua`
+
+To add a plugin, create a spec in `lua/kickstart/plugins/` and add a
+`require` line for it in `lua/lazy-plugins.lua`.
+
+### Syncing with upstream
+
+```sh
+git fetch upstream
+git switch master && git merge --ff-only upstream/master
+git switch fengp && git merge master
+```
+
+Upstream changes to `init.lua` and `lua/` target `vim.pack` and Neovim 0.12,
+so the December 2026 merge kept this branch's versions of those files. Git now
+counts those upstream commits as merged. Port any of them by hand after
+upgrading to Neovim 0.12.
+
+### Deploying
+
+`~/.config/nvim` is a clone of this repo on `fengp`. To deploy, push `fengp`
+to `origin`, then pull there:
+
+```sh
+git -C ~/.config/nvim pull --ff-only
+```
 
 ## Installation
 
 ### Install Neovim
 
-Kickstart.nvim targets *only* the latest
-['stable'](https://github.com/neovim/neovim/releases/tag/stable) and latest
-['nightly'](https://github.com/neovim/neovim/releases/tag/nightly) of Neovim.
-If you are experiencing issues, please make sure you have at least the latest
-stable version. Most likely, you want to install neovim via a [package
+This branch needs Neovim 0.11 or later. `:checkhealth kickstart` reports the
+version it finds. Most likely, you want to install neovim via a [package
 manager](https://github.com/neovim/neovim/blob/master/INSTALL.md#install-from-package).
-To check your neovim version, run `nvim --version` and make sure it is not
-below the latest
-['stable'](https://github.com/neovim/neovim/releases/tag/stable) version. If
-your chosen install method only gives you an outdated version of neovim, find
+If your chosen install method only gives you an older version, find
 alternative [installation methods below](#alternative-neovim-installation-methods).
 
 ### Install External Dependencies
@@ -59,39 +108,16 @@ Neovim's configurations are located under the following paths, depending on your
 | Windows (cmd)| `%localappdata%\nvim\` |
 | Windows (powershell)| `$env:LOCALAPPDATA\nvim\` |
 
-#### Recommended Step
+`lazy-lock.json` is listed in `.gitignore`. Remove it from there if you want
+plugin versions pinned in git (see the
+[lazy.nvim lockfile docs](https://lazy.folke.io/usage/lockfile)).
 
-Create your own copy of this repo using GitHub's
-["Use this template"](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template)
-button so that you have your own copy that you can modify, then install by
-cloning your new repo to your machine using one of the commands below,
-depending on your OS.
-
-Alternatively, you can [fork](https://docs.github.com/en/get-started/quickstart/fork-a-repo)
-this repo if you prefer an easy upstream sync path (e.g., keeping your config
-on a separate branch and fast-forwarding `master` from upstream). See the
-[discussion in #1740](https://github.com/nvim-lua/kickstart.nvim/issues/1740)
-for the tradeoffs between the two approaches.
-
-> [!NOTE]
-> Your repo's URL will be something like this:
-> `https://github.com/<your_github_username>/kickstart.nvim.git`
-
-You likely want to remove `nvim-pack-lock.json` from your repo's `.gitignore`
-file too - it's ignored in the kickstart repo to make maintenance easier, but
-it's recommended to track it in version control (see `:help vim.pack-lockfile`).
-
-#### Clone kickstart.nvim
-
-> [!NOTE]
-> If following the recommended step above (i.e., creating your own repo from
-> the template or fork), replace `nvim-lua` with `<your_github_username>`
-> in the commands below
+#### Clone the config
 
 <details><summary> Linux and Mac </summary>
 
 ```sh
-git clone https://github.com/nvim-lua/kickstart.nvim.git "${XDG_CONFIG_HOME:-$HOME/.config}"/nvim
+git clone -b fengp https://github.com/QAMichaelPeng/kickstart.nvim.git "${XDG_CONFIG_HOME:-$HOME/.config}"/nvim
 ```
 
 </details>
@@ -101,13 +127,13 @@ git clone https://github.com/nvim-lua/kickstart.nvim.git "${XDG_CONFIG_HOME:-$HO
 If you're using `cmd.exe`:
 
 ```
-git clone https://github.com/nvim-lua/kickstart.nvim.git "%localappdata%\nvim"
+git clone -b fengp https://github.com/QAMichaelPeng/kickstart.nvim.git "%localappdata%\nvim"
 ```
 
 If you're using `powershell.exe`
 
 ```
-git clone https://github.com/nvim-lua/kickstart.nvim.git "${env:LOCALAPPDATA}\nvim"
+git clone -b fengp https://github.com/QAMichaelPeng/kickstart.nvim.git "${env:LOCALAPPDATA}\nvim"
 ```
 
 </details>
@@ -120,16 +146,14 @@ Start Neovim
 nvim
 ```
 
-That's it! `vim.pack` will install all the plugins from your config. Use
-`:lua vim.pack.update(nil, { offline = true })` to inspect plugin state and
-`:lua vim.pack.update()` to fetch updates (`:write` applies updates, `:quit`
-cancels them).
+That's it! lazy.nvim installs itself and every plugin on first start. Use
+`:Lazy` to view plugin status and `:Lazy update` to update plugins. Hit `q` to
+close the window.
 
 #### Read The Friendly Documentation
 
-Read through the `init.lua` file in your configuration folder for more
-information about extending and exploring Neovim. That also includes
-examples of adding popularly requested plugins.
+Start with `init.lua` and `lua/lazy-plugins.lua`, then the specs in
+`lua/kickstart/plugins/`. Their comments explain each option and plugin.
 
 > [!NOTE]
 > For more information about a particular plugin check its repository's documentation.
@@ -158,17 +182,13 @@ examples of adding popularly requested plugins.
     distribution that you would like to try out.
 * What if I want to "uninstall" this configuration:
   * Remove your config directory and local data directory (for example,
-    `~/.config/nvim` and `~/.local/share/nvim`).
-* Why is the kickstart `init.lua` a single file? Wouldn't it make sense to split it into multiple files?
-  * The main purpose of kickstart is to serve as a teaching tool and a reference
-    configuration that someone can easily use to `git clone` as a basis for their own.
-    As you progress in learning Neovim and Lua, you might consider splitting `init.lua`
-    into smaller parts. A fork of kickstart that does this while maintaining the
-    same functionality is available here:
-    * [kickstart-modular.nvim](https://github.com/dam9000/kickstart-modular.nvim)
-  * Discussions on this topic can be found here:
-    * [Restructure the configuration](https://github.com/nvim-lua/kickstart.nvim/issues/218)
-    * [Reorganize init.lua into a multi-file setup](https://github.com/nvim-lua/kickstart.nvim/pull/473)
+    `~/.config/nvim` and `~/.local/share/nvim`). lazy.nvim keeps its plugins
+    in `~/.local/share/nvim/lazy`.
+* Why is this config split into many files when upstream kickstart is one file?
+  * Upstream keeps `init.lua` in one file as a teaching tool. This branch
+    splits it into modules, in the style of
+    [kickstart-modular.nvim](https://github.com/dam9000/kickstart-modular.nvim),
+    so each plugin's config is easy to find.
 
 ### Install Recipes
 
@@ -232,28 +252,17 @@ If `make` is unavailable, the plugin is skipped.
 
 Recommended: install `make` (see the chocolatey section below).
 
-If you want a CMake-only setup, customize `init.lua` in two places:
-
-1. Include `telescope-fzf-native.nvim` when `cmake` is available:
-
-```lua
-if vim.fn.executable 'make' == 1 or vim.fn.executable 'cmake' == 1 then
-  table.insert(plugins, gh 'nvim-telescope/telescope-fzf-native.nvim')
-end
-```
-
-2. In the `PackChanged` hook, use CMake when `make` is unavailable:
+If you want a CMake-only setup, change the `telescope-fzf-native.nvim` spec in
+`lua/kickstart/plugins/telescope.lua`:
 
 ```lua
-if name == 'telescope-fzf-native.nvim' then
-  if vim.fn.executable 'make' == 1 then
-    run_build(name, { 'make' }, ev.data.path)
-  elseif vim.fn.executable 'cmake' == 1 then
-    run_build(name, { 'cmake', '-S.', '-Bbuild', '-DCMAKE_BUILD_TYPE=Release' }, ev.data.path)
-    run_build(name, { 'cmake', '--build', 'build', '--config', 'Release', '--target', 'install' }, ev.data.path)
-  end
-  return
-end
+{
+  'nvim-telescope/telescope-fzf-native.nvim',
+  build = 'cmake -S. -Bbuild -DCMAKE_BUILD_TYPE=Release && cmake --build build --config Release --target install',
+  cond = function()
+    return vim.fn.executable 'cmake' == 1
+  end,
+},
 ```
 
 See `telescope-fzf-native` documentation for [build details](https://github.com/nvim-telescope/telescope-fzf-native.nvim#installation).
